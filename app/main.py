@@ -26,6 +26,7 @@ async def lifespan(app: FastAPI):
     logger.info(f"【{settings.app.name}】应用启动中...")
 
     from app.infra.database import check_database, close_database
+    from app.rag import close_rag
 
     try:
         # 1.检查业务数据库连接
@@ -40,11 +41,11 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         logger.info("应用关闭中... ")
-
-        # 4.关闭Checkpointer连接池
+        # 4.关闭RAG资源
+        close_rag()
+        # 5.关闭Checkpointer连接池
         await close_checkpointer()
-
-        # 5.关闭SQLAlchemy连接池
+        # 6.关闭SQLAlchemy连接池
         await close_database()
 
 @app.get("/health", summary="健康检测接口")
@@ -55,13 +56,13 @@ async def health_check() -> dict[str, str]:
 # 统一异常处理
 @app.exception_handler(ApplicationError)
 async def handle_application_error(
-    request: Request,
-    exc: ApplicationError, # 捕获到的异常（这里用自定义异常基类捕获，所有业务异常都会匹配到）
+        request: Request,
+        exc: ApplicationError,  # 捕获到的异常（这里用自定义异常基类捕获，所有业务异常都会匹配到）
 ) -> JSONResponse:
     return JSONResponse(
-        status_code=exc.status_code, # 异常中自带status
+        status_code=exc.status_code,  # 异常中自带status
         content={
-            "code": exc.code,        # 异常中自带code
+            "code": exc.code,  # 异常中自带code
             "message": exc.message,  # 异常中自带message
         },
     )
@@ -73,12 +74,11 @@ app.include_router(product_router)
 app.include_router(chat_thread_router)
 app.include_router(chat_router)
 
-
 if __name__ == "__main__":
     uvicorn.run(
         "app.main:app",
         host=settings.app.host,
         port=settings.app.port,
         reload=False,
-        loop= "asyncio:SelectorEventLoop" if sys.platform == "win32" else "auto",
+        loop="asyncio:SelectorEventLoop" if sys.platform == "win32" else "auto",
     )

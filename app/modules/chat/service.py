@@ -1,7 +1,7 @@
 from collections.abc import AsyncIterator
 
 from fastapi.sse import ServerSentEvent
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage, AIMessage
 from langgraph.graph.state import CompiledStateGraph
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -41,9 +41,15 @@ class ChatService:
             version="v3",
         )
 
-        # 2.3.只读取消息中的文本增量
-        async for message in stream.messages:
-            async for text in message.text:
-                yield ServerSentEvent(data=text, event="message")
+        async for event in stream:
+            method = event['method']
+            # 判断事件类型，可以是messages、interrupts等等
+            if method == 'messages':
+                data = event['params']['data'][0]
+                if isinstance(data, AIMessage):
+                    yield ServerSentEvent(data=data.text, event="message")
+                elif data.get('delta') and data['delta'].get('text'):
+                    yield ServerSentEvent(data=data['delta'].get('text'), event="message")
+
         # 2.4.返回结束标识
         yield ServerSentEvent(data="[DONE]", event="done")

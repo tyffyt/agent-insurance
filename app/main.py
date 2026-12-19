@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.agents.insurance_advisor import init_insurance_agent
+from app.agents.orchestrator import init_insurance_orchestrator
 from app.core.config import settings
 from app.core.exceptions import ApplicationError
 from app.core.logging import configure_logging, get_logger
@@ -36,7 +37,7 @@ async def lifespan(app: FastAPI):
         checkpointer = await init_checkpointer()
 
         # 3.初始化保险顾问Agent
-        app.state.agent = init_insurance_agent(checkpointer)
+        app.state.agent = init_insurance_orchestrator(checkpointer)
 
         yield
     finally:

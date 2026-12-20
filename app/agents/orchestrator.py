@@ -71,16 +71,16 @@ def init_insurance_orchestrator(
     builder.add_node("route",route_node)
     builder.add_node("chitchat",init_chitchat_agent())
     builder.add_node("recommendation_plan",init_insurance_agent())
-    builder.add_node("claim_node",claim_node)
-    builder.add_node("human_handoff_node",human_handoff_node)
-    builder.add_node("fallback_node",fallback_node)
+    builder.add_node("claim",claim_node)
+    builder.add_node("human_handoff",human_handoff_node)
+    builder.add_node("fallback",fallback_node)
 
     builder.add_edge(START,"route")
     builder.add_edge("chitchat",END)
     builder.add_edge("recommendation_plan",END)
-    builder.add_edge("claim_node",END)
-    builder.add_edge("human_handoff_node",END)
-    builder.add_edge("fallback_node",END)
+    builder.add_edge("claim",END)
+    builder.add_edge("human_handoff",END)
+    builder.add_edge("fallback",END)
 
     return builder.compile(checkpointer)
 

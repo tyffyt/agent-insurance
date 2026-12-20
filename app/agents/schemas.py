@@ -1,8 +1,7 @@
-from dataclasses import Field
 from typing import Literal
 
 from langgraph.graph import MessagesState
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 ### 常量、状态、通用类
 

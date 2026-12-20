@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from starlette.middleware.cors import CORSMiddleware
 
 from app.agents.insurance_advisor import init_insurance_agent
 from app.agents.orchestrator import init_insurance_orchestrator
@@ -17,10 +18,6 @@ from app.infra.checkpointer import init_checkpointer, close_checkpointer
 configure_logging(settings.logging.level)
 logger = get_logger(__name__)
 
-app = FastAPI(
-    title=settings.app.name,
-    debug=settings.app.debug,
-)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -48,6 +45,22 @@ async def lifespan(app: FastAPI):
         await close_checkpointer()
         # 6.关闭SQLAlchemy连接池
         await close_database()
+
+
+app = FastAPI(
+    title=settings.app.name,
+    debug=settings.app.debug,
+    lifespan=lifespan
+)
+
+# CORS配置，解决跨域问题
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/health", summary="健康检测接口")
 async def health_check() -> dict[str, str]:

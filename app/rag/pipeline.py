@@ -149,7 +149,7 @@ class RAGPipeline:
                 # 删除旧父块
                 await repository.delete_by_product_id(product_id)
                 # 添加新父块
-                repository.add_all(parent_chunks)
+                await repository.add_all(parent_chunks)
 
     def close(self):
         """关闭mineru连接"""

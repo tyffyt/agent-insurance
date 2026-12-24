@@ -2,6 +2,7 @@ import asyncio
 import sys
 from pathlib import Path
 
+from langchain_openai import OpenAIEmbeddings
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -21,10 +22,15 @@ logger = get_logger(__name__)
 
 
 def create_vector_store() -> Milvus:
-    embeddings = OllamaEmbeddings(
-        model="qwen3-embedding:0.6b",
+    embeddings = OpenAIEmbeddings(
+        model="qwen3.7-text-embedding-flash",
+        base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+        api_key=settings.llm.dashscope_api_key,  # 或从环境变量读取
         dimensions=1024,
+        chunk_size=10,  # 关键：限制每批最多 10 条，低于百炼上限 20
+        check_embedding_ctx_length=False,  # 避免对 Qwen 模型做 OpenAI 特有的 token 检查
     )
+
     return Milvus(
         embedding_function=embeddings,
         collection_name="insurance_collection",
@@ -40,7 +46,7 @@ def create_vector_store() -> Milvus:
 async def find_all_products() -> list[Product]:
     async with AsyncSessionFactory() as session:
         repository = ProductRepository(session)
-        return await repository.query_by_category()
+        return await repository.find_by_category()
 
 
 async def main() -> None:

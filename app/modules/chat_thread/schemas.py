@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal
+from typing import Literal, Optional, Any
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
@@ -29,6 +29,8 @@ class ChatMessageResponse(BaseModel):
 
     role: Literal["user", "assistant"]
     content: str
+    # 引用标注信息
+    additional_info: Optional[dict[str, Any]] = None
 
 
 class ChatHistoryResponse(BaseModel):
